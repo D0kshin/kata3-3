@@ -3,6 +3,7 @@ package ru.kata.spring.boot_security.demo.model;
 import org.springframework.security.core.GrantedAuthority;
 
 import javax.persistence.*;
+import java.util.Objects;
 
 @Entity
 public class Role implements GrantedAuthority {
@@ -12,6 +13,8 @@ public class Role implements GrantedAuthority {
 
     @Column(unique = true)
     private String name;
+
+    public Role() {}
 
     public void setId(Long id) {
         this.id = id;
@@ -36,5 +39,18 @@ public class Role implements GrantedAuthority {
     @Override
     public String toString() {
         return getName().replace("ROLE_", "").toString();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Role)) return false;
+        Role role = (Role) o;
+        return Objects.equals(id, role.getId()) && Objects.equals(name, role.getName());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name);
     }
 }

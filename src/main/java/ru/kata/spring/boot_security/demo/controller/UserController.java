@@ -72,20 +72,14 @@ public class UserController {
 
     @PostMapping("/admin/newUser")
     public String saveUser(@ModelAttribute("user") User user) {
-        if (user.getRoles().isEmpty()) {
-            user.setRoles(List.of(roleService.findByName("ROLE_USER")));
-        }
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        System.out.println(user.getRoles().isEmpty());
+        System.out.println("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
         userService.add(user);
         return "redirect:/admin";
     }
 
     @PostMapping("/admin/editUser")
     public String updateUser(@ModelAttribute("user") User user) {
-        if (user.getRoles().isEmpty()) {
-            user.setRoles(List.of(roleService.findByName("ROLE_USER")));
-        }
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
         userService.update(user);
         return "redirect:/admin";
     }

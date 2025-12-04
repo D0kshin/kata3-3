@@ -18,7 +18,8 @@
                 </div>
             </div>
 
-            <div sec:authorize="hasRole('ROLE_USER')">
+
+            <div sec:authorize="hasRole('ROLE_USER') and !hasRole('ROLE_ADMIN')">
                 <div class="row">
                     <button class="btn btn-primary btn-block" disabled>User</button>
                 </div>
@@ -115,37 +116,47 @@
                         <div class="container mt-5">
                             <div class="d-flex justify-content-center">
                                 <form th:method="POST" th:action="@{/admin/newUser}" th:object="${newUser}" id="addUserForm" class="col-md-4 g-3">
-                                    <div class="row">
-                                        <label for="newFirstName" class="form-label">First name</label>
-                                        <input  type="text" class="form-control" id="newFirstName"  required th:field="*{firstName}" value="">
-                                    </div>
-
-                                    <div class="row">
-                                        <label for="newLastName" class="form-label">Last name</label>
-                                        <input  type="text" class="form-control" id="newLastName"  required th:field="*{lastName}" value="">
-                                    </div>
-
-                                    <div class="row">
-                                        <label for="userName" class="form-label">Username</label>
-                                        <input  type="text" class="form-control" id="userName"  required th:field="*{username}" value="">
-                                    </div>
-
-                                    <div class="row">
-                                        <label for="newPassword" class="form-label">Password</label>
-                                        <input  type="password" class="form-control" id="newPassword"  required th:field="*{password}" value=" ">
-                                    </div>
-
-                                    <div class="row">
-                                        <label class="form-label">Roles:</label>
-                                        <div>
-                                            <th:block th:each="role : ${listRoles}">
-                                                <input type="checkbox" th:field="*{roles}" th:value="${role.id}"/>
-                                                <span th:text="${role}"></span>
-                                            </th:block>
+                                    <div class="d-flex justify-content-center">
+                                        <div class="row">
+                                            <label for="newFirstName" class="m-auto form-label">First name</label>
+                                            <input  type="text" class="form-control" id="newFirstName"  required th:field="*{firstName}">
                                         </div>
                                     </div>
-                                    <div class="row">
-                                        <button type="submit" class="btn btn-success" onclick="addNewUser()">Add</button>
+                                    <div class="d-flex justify-content-center">
+                                        <div class="row">
+                                            <label for="newLastName" class="m-auto form-label">Last name</label>
+                                            <input  type="text" class="form-control" id="newLastName"  required th:field="*{lastName}">
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-center">
+                                        <div class="row">
+                                            <label for="userName" class="m-auto form-label">Username</label>
+                                            <input  type="text" class="form-control" id="userName"  required th:field="*{username}">
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-center">
+                                        <div class="row">
+                                            <label for="newPassword" class="m-auto form-label">Password</label>
+                                            <input  type="password" class="form-control" id="newPassword"  required th:field="*{password}" >
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-center">
+                                        <div class="row"><label for="roleSelect" class=" m-auto form-label fw-bold">Roles:</label></div>
+                                    </div>
+                                    <div class="d-flex justify-content-center">
+
+                                        <div class="row">
+                                            <select size="2" id="roleSelect" class=" form-select form-select-sm" multiple th:field="*{roles}">
+                                                <th:block th:each="role : ${listRoles}">
+                                                    <option th:value="${role.id}" th:text="${role}"></option>
+                                                </th:block>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 d-flex justify-content-center">
+                                        <div class="row">
+                                            <button type="submit" class="btn btn-success" onclick="addNewUser()">Add</button>
+                                        </div>
                                     </div>
                                 </form>
                             </div>
@@ -156,6 +167,7 @@
         </div>
     </div>
 </div>
+
 <!-- Модальное окно для редактирования пользователя -->
 <div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -189,13 +201,11 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Roles:</label>
-                        <div>
+                        <select size="2" id="roleEditSelect" class=" form-select form-select-sm" multiple th:field="*{roles}">
                             <th:block th:each="role : ${listRoles}">
-                                <input type="checkbox" th:field="*{roles}" th:id="${role}" th:value="${role.id}" />
-                                <span th:text="${role}"></span>
+                                <option th:value="${role.id}" th:text="${role}"></option>
                             </th:block>
-                        </div>
+                        </select>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
@@ -236,13 +246,12 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Roles:</label>
-                        <div>
+                        <select disabled size="2" id="delEditSelect" class=" form-select form-select-sm" multiple th:field="*{roles}">
+                            <option value="" disabled selected hidden></option>
                             <th:block th:each="role : ${listRoles}">
-                                <input type="checkbox" th:field="*{roles}" th:id="'del'+${role}" th:value="${role.id}" disabled />
-                                <span th:text="${role}"></span>
+                                <option th:value="${role.id}" th:text="${role}"></option>
                             </th:block>
-                        </div>
+                        </select>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -257,6 +266,9 @@
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 
 <script>
     // Функции для переключения между вкладками
@@ -286,17 +298,6 @@
 
         document.getElementById('ADMIN').checked = false;
         document.getElementById('USER').checked = false;
-
-        const newRoles = roles.slice(1, -1).split(", ")
-
-        newRoles.forEach(role => {
-            if (role === "ADMIN") {
-                document.getElementById('ADMIN').checked = true;
-            }
-            if (role === "USER") {
-                document.getElementById('USER').checked = true;
-            }
-        });
     }
 
     // Сохранение изменений пользователя
@@ -320,17 +321,6 @@
 
         document.getElementById('delADMIN').checked = false;
         document.getElementById('delUSER').checked = false;
-
-        const newRoles = roles.slice(1, -1).split(", ")
-
-        newRoles.forEach(role => {
-            if (role === "ADMIN") {
-                document.getElementById('delADMIN').checked = true;
-            }
-            if (role === "USER") {
-                document.getElementById('delUSER').checked = true;
-            }
-        });
     }
 
     // Подтверждение удаления пользователя
@@ -360,9 +350,6 @@
 
 
 
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 </body>
 </html>
 <!DOCTYPE html>
