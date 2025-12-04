@@ -1,22 +1,368 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title></title>
-</head>
+<head th:replace="fragments/BootstrapHeader.html :: head"></head>
 <body>
-<div th:replace="fragments/header :: header"></div>
-<div>
-    <th:block th:each="msg : ${users}">
-        <h1 th:text="${msg}"></h1>
-        <a th:href="@{/admin/edit(id=${msg.id})}" class="btn">update</a>
-        <a th:href="@{/admin/delUser(id=${msg.id})}" class="btn">delete</a>
-    </th:block>
-    <br/>
-    <sr/>
-    <button onclick="location.href='/admin/new'">create</button>
+<div th:replace="fragments/BootstrapUserHeader.html :: userHeader"></div>
+
+
+<div class="m-4">
+    <div class="row">
+        <div class="col-md-2">
+            <div sec:authorize="hasRole('ROLE_ADMIN')">
+                <div class="row">
+                    <button class="btn btn-primary btn-block" disabled>Admin</button>
+                </div>
+                <div class="row">
+                    <button onclick="window.location.href='/user'" class="btn btn-primary btn-block">User</button>
+                </div>
+            </div>
+
+            <div sec:authorize="hasRole('ROLE_USER')">
+                <div class="row">
+                    <button class="btn btn-primary btn-block" disabled>User</button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-10">
+            <div class="row mb-4">
+                <div class="col">
+                    <h1 class="display-6 fw-bold">Admin panel</h1>
+                </div>
+            </div>
+            <div class="container-fluid mt-3">
+                <!-- Навигационные табы -->
+                <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="users-tab" data-bs-toggle="tab" data-bs-target="#users-content" type="button" role="tab">
+                            Users table
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="newuser-tab" data-bs-toggle="tab" data-bs-target="#newuser-content" type="button" role="tab">
+                            New User
+                        </button>
+                    </li>
+                </ul>
+                <!-- Контент табов -->
+                <div class="tab-content" id="adminTabsContent">
+                    <!-- Таб 1: Таблица пользователей -->
+                    <div class="tab-pane fade show active" id="users-content" role="tabpanel" aria-labelledby="users-tab">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4>All users</h4>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="px-4 py-3">ID</th>
+                                        <th class="px-4 py-3">First Name</th>
+                                        <th class="px-4 py-3">Last Name</th>
+                                        <th class="px-4 py-3">Username</th>
+                                        <th class="px-4 py-3">Role</th>
+                                        <th class="px-4 py-3">Edit</th>
+                                        <th class="px-4 py-3">Delete</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <th:block th:each="user : ${users}">
+                                        <tr>
+                                            <td th:text="${user.id}" class="px-4 py-3 fw-bold"></td>
+                                            <td th:text="${user.firstName}" class="px-4 py-3"></td>
+                                            <td th:text="${user.lastName}" class="px-4 py-3"></td>
+                                            <td th:text="${user.username}" class="px-4 py-3"></td>
+                                            <td  class="px-4 py-3">
+                                                <span th:text="${user.roles.toString().replace('[', '').replace(']', '')}" class="badge"></span>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-info btn-sm"
+                                                        data-toggle="modal"
+                                                        data-target="#editUserModal"
+                                                        th:data-id="${user.id}"
+                                                        th:data-first-name="${user.firstName}"
+                                                        th:data-last-name="${user.lastName}"
+                                                        th:data-username="${user.username}"
+                                                        th:data-password="${user.password}"
+                                                        th:data-roles="${user.roles}"
+                                                        onclick="loadUserData(this)">
+                                                    Edit
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-danger btn-sm"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#deleteUserModal"
+                                                        th:data-id="${user.id}"
+                                                        th:data-first-name="${user.firstName}"
+                                                        th:data-last-name="${user.lastName}"
+                                                        th:data-username="${user.username}"
+                                                        th:data-password="${user.password}"
+                                                        th:data-roles="${user.roles}"
+                                                        onclick="setDeleteUserData(this)">
+                                                    Delete
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </th:block>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Таб 2: Форма добавления пользователя -->
+                    <div class="tab-pane fade" id="newuser-content" role="tabpanel" aria-labelledby="newuser-tab">
+                        <h4 class="mb-4">Add new user</h4>
+                        <div class="container mt-5">
+                            <div class="d-flex justify-content-center">
+                                <form th:method="POST" th:action="@{/admin/newUser}" th:object="${newUser}" id="addUserForm" class="col-md-4 g-3">
+                                    <div class="row">
+                                        <label for="newFirstName" class="form-label">First name</label>
+                                        <input  type="text" class="form-control" id="newFirstName"  required th:field="*{firstName}" value="">
+                                    </div>
+
+                                    <div class="row">
+                                        <label for="newLastName" class="form-label">Last name</label>
+                                        <input  type="text" class="form-control" id="newLastName"  required th:field="*{lastName}" value="">
+                                    </div>
+
+                                    <div class="row">
+                                        <label for="userName" class="form-label">Username</label>
+                                        <input  type="text" class="form-control" id="userName"  required th:field="*{username}" value="">
+                                    </div>
+
+                                    <div class="row">
+                                        <label for="newPassword" class="form-label">Password</label>
+                                        <input  type="password" class="form-control" id="newPassword"  required th:field="*{password}" value=" ">
+                                    </div>
+
+                                    <div class="row">
+                                        <label class="form-label">Roles:</label>
+                                        <div>
+                                            <th:block th:each="role : ${listRoles}">
+                                                <input type="checkbox" th:field="*{roles}" th:value="${role.id}"/>
+                                                <span th:text="${role}"></span>
+                                            </th:block>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <button type="submit" class="btn btn-success" onclick="addNewUser()">Add</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+<!-- Модальное окно для редактирования пользователя -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editUserModalLabel">Edit User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editUserForm" th:method="POST" th:action="@{/admin/editUser}" th:object="${user}">
+                    <input type="hidden" id="editUserId" th:field="*{id}">
+
+                    <div class="mb-3">
+                        <label for="editFirstName" class="form-label">First name</label>
+                        <input th:field="*{firstName}" type="text" class="form-control" id="editFirstName"  required >
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editLastName" class="form-label">Last name</label>
+                        <input th:field="*{lastName}" type="text" class="form-control" id="editLastName" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editUserName" class="form-label">Username</label>
+                        <input th:field="*{username}" type="text" class="form-control" id="editUserName" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editPassword" class="form-label">Password</label>
+                        <input th:field="*{password}" type="password"  class="form-control" id="editPassword" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Roles:</label>
+                        <div>
+                            <th:block th:each="role : ${listRoles}">
+                                <input type="checkbox" th:field="*{roles}" th:id="${role}" th:value="${role.id}" />
+                                <span th:text="${role}"></span>
+                            </th:block>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary" onclick="hideUserEdit()">Edit</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для удаления пользователя -->
+<div class="modal fade" id="deleteUserModal" tabindex="-1" aria-labelledby="deleteUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteUserModalLabel">Delete User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="delUserForm" th:method="POST" th:action="@{/admin/delUser}" th:object="${user}">
+                    <input type="hidden" id="delUserId" th:field="*{id}">
+
+                    <div class="mb-3">
+                        <label for="delFirstName" class="form-label">First name</label>
+                        <input th:field="*{firstName}" type="text" class="form-control" id="delFirstName"  required disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="delLastName" class="form-label">Last name</label>
+                        <input th:field="*{lastName}" type="text" class="form-control" id="delLastName" required disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="delUserName" class="form-label">Username</label>
+                        <input th:field="*{username}" type="text" class="form-control" id="delUserName" required disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Roles:</label>
+                        <div>
+                            <th:block th:each="role : ${listRoles}">
+                                <input type="checkbox" th:field="*{roles}" th:id="'del'+${role}" th:value="${role.id}" disabled />
+                                <span th:text="${role}"></span>
+                            </th:block>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger" onclick="confirmDeleteUser()">Delete</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Функции для переключения между вкладками
+    function switchToNewUser() {
+        const newUserTab = new bootstrap.Tab(document.getElementById('newuser-tab'));
+        newUserTab.show();
+    }
+
+    function switchToUsersTable() {
+        const usersTab = new bootstrap.Tab(document.getElementById('users-tab'));
+        usersTab.show();
+    }
+
+    // Загрузка данных пользователя в форму редактирования
+    function loadUserData(button) {
+        const id = button.getAttribute('data-id');
+        const firstName = button.getAttribute('data-first-name');
+        const lastName = button.getAttribute('data-last-name');
+        const username = button.getAttribute('data-username');
+        const roles = button.getAttribute('data-roles');
+
+        document.getElementById('editUserId').value = id;
+        document.getElementById('editFirstName').value = firstName;
+        document.getElementById('editLastName').value = lastName;
+        document.getElementById('editUserName').value = username;
+        document.getElementById('editPassword').value = "";
+
+        document.getElementById('ADMIN').checked = false;
+        document.getElementById('USER').checked = false;
+
+        const newRoles = roles.slice(1, -1).split(", ")
+
+        newRoles.forEach(role => {
+            if (role === "ADMIN") {
+                document.getElementById('ADMIN').checked = true;
+            }
+            if (role === "USER") {
+                document.getElementById('USER').checked = true;
+            }
+        });
+    }
+
+    // Сохранение изменений пользователя
+    function hideUserEdit() {
+        modal.hide();
+    }
+
+    // Установка данных для удаления
+    function setDeleteUserData(button) {
+        const id = button.getAttribute('data-id');
+        const firstName = button.getAttribute('data-first-name');
+        const lastName = button.getAttribute('data-last-name');
+        const username = button.getAttribute('data-username');
+        const roles = button.getAttribute('data-roles');
+
+        document.getElementById('delUserId').value = id;
+        document.getElementById('delFirstName').value = firstName;
+        document.getElementById('delLastName').value = lastName;
+        document.getElementById('delUserName').value = username;
+        document.getElementById('delPassword').value = "";
+
+        document.getElementById('delADMIN').checked = false;
+        document.getElementById('delUSER').checked = false;
+
+        const newRoles = roles.slice(1, -1).split(", ")
+
+        newRoles.forEach(role => {
+            if (role === "ADMIN") {
+                document.getElementById('delADMIN').checked = true;
+            }
+            if (role === "USER") {
+                document.getElementById('delUSER').checked = true;
+            }
+        });
+    }
+
+    // Подтверждение удаления пользователя
+    function confirmDeleteUser() {
+        // Здесь будет AJAX запрос на сервер
+        alert(`User ${userToDelete.id} (${userToDelete.name}) deleted successfully`);
+
+        // Закрыть модальное окно
+        const modal = bootstrap.Modal.getInstance(document.getElementById('deleteUserModal'));
+        modal.hide();
+
+        // Сбросить данные
+        userToDelete = { id: null, name: null };
+    }
+
+    // Добавление нового пользователя
+    function addNewUser() {
+        switchToUsersTable();
+    }
+
+</script>
+
+
+
+
+
+
+
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 </body>
 </html>
 <!DOCTYPE html>

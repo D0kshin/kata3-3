@@ -1,12 +1,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title></title>
-</head>
+<head th:replace="fragments/BootstrapHeader.html :: head"></head>
 <body>
-<div th:replace="fragments/header :: header"></div>
 <div>
     <form th:method="POST" th:action="@{/admin/editUser}" th:object="${user}" >
         <label for="name">firstname  </label>

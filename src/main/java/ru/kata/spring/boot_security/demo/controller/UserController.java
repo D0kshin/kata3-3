@@ -35,8 +35,13 @@ public class UserController {
     }
 
     @GetMapping(value = "/admin")
-    public String users(ModelMap model) {
+    public String users(Principal principal, ModelMap model) {
         List<User> users = userService.findAll();
+        User user = userService.findByUsername(principal.getName());
+        List<Role> roles = roleService.findAll();
+        model.addAttribute("newUser", new User());
+        model.addAttribute("listRoles", roles);
+        model.addAttribute("user", user);
         model.addAttribute("users", users);
         return "users";
     }
@@ -85,7 +90,7 @@ public class UserController {
         return "redirect:/admin";
     }
 
-    @GetMapping("/admin/delUser")
+    @PostMapping("/admin/delUser")
     public String delUser(ModelMap model, @RequestParam(value = "id") Long userId) {
         User user = userService.findById(userId);
         userService.delete(user);

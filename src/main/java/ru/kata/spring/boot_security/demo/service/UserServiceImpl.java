@@ -52,6 +52,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         return userDao.findById(id).orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
 
+    @Transactional
     @Override
     public User findByUsername(String username) {
         return userDao.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(String.format("No user found with username '%s'.", username)));

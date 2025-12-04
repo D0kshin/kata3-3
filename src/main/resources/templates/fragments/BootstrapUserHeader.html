@@ -1,0 +1,13 @@
+<header th:fragment="userHeader" class=" user-header">
+    <div class="text-light bg-dark custom-header-height h3"> <!-- Используем пользовательский класс -->
+        <div class="pt-2 pb-2 d-flex flex-row align-items-center">
+            <th:block>
+                <span class="ml-5 mr-2 font-weight-bold" th:text="${user.username}"> </span>
+                <span th:text="'with roles: ' + ${user.roles.toString().replace('[', '').replace(']', '')}"></span>
+            </th:block>
+            <form class="ml-auto mr-5 mt-1" id="logout-form" th:action="@{/logout}" method="POST" style="display: inline;">
+                <button class="text-light text-muted btn btn-link h4" type="submit">Logout</button>
+            </form>
+        </div>
+    </div>
+</header>
