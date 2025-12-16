@@ -25,13 +25,11 @@ public class UserController {
 
     private final UserService userService;
     private final RoleService roleService;
-    private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserController(UserService userService,  RoleService roleService,  PasswordEncoder passwordEncoder) {
+    public UserController(UserService userService,  RoleService roleService) {
         this.roleService = roleService;
         this.userService = userService;
-        this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping(value = "/admin")
